@@ -1,0 +1,25 @@
+Given your question “to what extent does wildfire risk level affect where residential permits are issued,” you want a layer that represents overall wildfire risk at a location, not structures-specific loss metrics.​
+
+Reasonable choices:
+
+Best single risk surface:
+
+WHP_CO.tif – this is usually the primary hazard/risk surface and is simple to explain in your methods section.
+
+If you want explicit probability:
+
+BP_CO.tif – burn probability; could be used instead of or alongside WHP, but one layer is enough for D610.
+
+For a clean, defensible pipeline:
+
+Keep: WHP_CO.tif (primary), optionally BP_CO.tif if you want a sensitivity check.
+
+Discard/ignore for now: Exposure_CO.tif, RPS_CO.tif, CRPS_CO.tif, FLEP4_CO.tif, CFL_CO.tif to avoid over-complicating the analysis.​
+
+Clip to Boulder and sample:
+
+Either clip WHP_CO.tif to Boulder in QGIS with “Clip Raster by Mask Layer” (municipalities or county boundary) and save as boulder_whp_co.tif, then point RASTER_PATH at that file.​
+
+Or keep statewide WHP_CO.tif and let your Python script sample risk values only at your Boulder permit coordinates; this is often faster and good enough if the raster covers Colorado.​
+
+If you paste the full directory listing (just the .tif names) or the readme that came with the data, the exact description for each code (WHP, BP, RPS, etc.) can be mapped 1:1 so you can document them precisely in your “Data Sources” section.
