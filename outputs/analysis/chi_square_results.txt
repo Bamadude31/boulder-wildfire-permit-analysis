@@ -1,0 +1,31 @@
+CHI-SQUARE TEST OF INDEPENDENCE
+========================================
+
+Contingency Table (year × PermitType):
+PermitType  Building Permit - Non-Residential
+year                                         
+2020                                      113
+2021                                      193
+2022                                      188
+2023                                      206
+2024                                      171
+2025                                      155
+
+Test Results:
+   Chi-square statistic: 0.0000
+   Degrees of freedom: 0
+   P-value: 1.0000
+
+Interpretation (α = 0.05):
+   FAIL TO REJECT null hypothesis (p = 1.0000 >= 0.05)
+   Conclusion: Year and PermitType are independent.
+
+Expected Frequencies (if null hypothesis were true):
+PermitType  Building Permit - Non-Residential
+year                                         
+2020                                    113.0
+2021                                    193.0
+2022                                    188.0
+2023                                    206.0
+2024                                    171.0
+2025                                    155.0

@@ -1,0 +1,105 @@
+Boulder County Wildfire Risk and Residential Permit Analysis
+
+**Author:** William S. Aldridge  
+**Student ID:** 011516777  
+**Course:** WGU D610 Data Engineering Capstone  
+**Date:** December 2025  
+
+---
+
+Executive Summary
+
+This project analyzed Boulder County residential building permits (2020-2025) against wildfire risk zones to determine if wildfire risk level statistically affects permit locations. Using spatial analysis and chi-square testing, we found [INSERT YOUR FINDING: either significant or non-significant relationship].
+
+**Key Findings:**
+- [X]% of residential permits were issued in high wildfire risk zones
+- [Significant/No significant] difference in permit patterns before vs. after the 2021 Marshall Fire
+- Chi-square test p-value: [X.XXX]
+
+---
+
+1. Introduction
+
+### 1.1 Background
+Boulder County has experienced increasing wildfire threats, culminating in the devastating 2021 Marshall Fire that destroyed 1,084 homes. Simultaneously, housing demand continues to drive residential development.
+
+### 1.2 Research Question
+To what extent does wildfire risk level at a location affect where residential building permits are issued in Boulder County between 2020 and 2024?
+
+### 1.3 Hypotheses
+- **H₀:** Wildfire risk level does NOT statistically significantly affect where residential building permits are issued.
+- **H₁:** Wildfire risk level DOES statistically significantly affect where residential building permits are issued.
+
+---
+
+2. Data Sources and Methodology
+
+### 2.1 Data Sources
+1. **Colorado Wildfire Risk Assessment (CO-WRA) 2022**
+   - Source: Colorado State Forest Service
+   - Format: GeoJSON
+   - Variables: Burn probability, flame length, risk score, exposure type
+
+2. **Boulder County Residential Building Permits**
+   - Source: Boulder County Open Data / U.S. Census Bureau
+   - Period: 2020-2024
+   - Variables: Permit ID, issue date, location, type, valuation
+
+### 2.2 ETL Pipeline
+[Describe your pipeline: extraction → cleaning → spatial join → analysis]
+
+### 2.3 Analytical Methods
+- **Spatial Join:** GeoPandas spatial join to assign wildfire risk to each permit location
+- **Descriptive Statistics:** Counts and proportions by risk category and time period
+- **Chi-Square Test:** Test of independence between time period and risk category
+
+---
+
+3. Results
+
+### 3.1 Descriptive Statistics
+[Insert summary statistics and tables]
+
+### 3.2 Chi-Square Test Results
+- **Chi-square statistic:** [X.XXX]
+- **P-value:** [X.XXX]
+- **Decision:** [Reject/Fail to reject] H₀
+- **Interpretation:** [Your interpretation]
+
+### 3.3 Visualizations
+[Reference your maps and charts with descriptions]
+
+---
+
+4. Discussion
+
+### 4.1 Interpretation of Findings
+[Discuss what your results mean for Boulder County planners]
+
+### 4.2 Limitations
+- Data timeframe limited to 2020-2024
+- Binary risk classification may oversimplify continuous risk
+- Geocoding accuracy dependent on address quality
+
+### 4.3 Recommendations
+1. [Your recommendation 1]
+2. [Your recommendation 2]
+3. [Your recommendation 3]
+
+---
+
+5. Conclusion
+
+[Summary of key findings and implications]
+
+***
+
+1. Colorado State Forest Service. (2022). Colorado Wildfire Risk Assessment. https://data-csfs.hub.arcgis.com
+2. Boulder County. (2024). Building Permit Data. https://open-data.bouldercolorado.gov
+3. U.S. Census Bureau. (2024). Building Permits Survey. https://www.census.gov/permits
+
+---
+
+Appendix A: Code Repository
+https://github.com/YOUR_USERNAME/boulder-wildfire-permit-analysis
+
