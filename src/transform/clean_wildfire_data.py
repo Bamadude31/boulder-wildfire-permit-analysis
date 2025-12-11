@@ -1,50 +1,24 @@
 import geopandas as gpd
-from pathlib import Path
+import rasterio
 
+# Load permits
+permits = gpd.read_file("data/processed/permits_geocoded.geojson")
+print(f"Permits CRS: {permits.crs}")
+print(f"Permit bounds: {permits.total_bounds}")
 
-def clean_wildfire_history():
-    """Clean and standardize wildfire history polygons for Boulder County."""
-
-    print("Loading wildfire history data...")
-    gdf = gpd.read_file("data/raw/wildfire/Wildfire_History.geojson")
-
-    # Ensure CRS is WGS84 (EPSG:4326)
-    if gdf.crs is not None and gdf.crs.to_string() != "EPSG:4326":
-        print(f"Reprojecting from {gdf.crs} to EPSG:4326...")
-        gdf = gdf.to_crs("EPSG:4326")
-
-    # Select relevant columns based on the file you inspected
-    columns_to_keep = [
-        "NAME",
-        "Label",
-        "STARTDATE",
-        "ContainDate",
-        "FireCause",
-        "Acres",
-        "StructuresDestroyed",
-        "DamageCost",
-        "FirefightCost",
-        "Fatalities",
-        "geometry",
-    ]
-
-    available_cols = [c for c in columns_to_keep if c in gdf.columns]
-    gdf_clean = gdf[available_cols].copy()
-
-    # Remove invalid geometries
-    gdf_clean = gdf_clean[gdf_clean.geometry.is_valid]
-
-    # Save cleaned data
-    output_path = Path("data/processed/wildfire_history_clean.geojson")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    gdf_clean.to_file(output_path, driver="GeoJSON")
-
-    print(f"✓ Cleaned wildfire history saved to {output_path}")
-    print(f"✓ {len(gdf_clean)} valid geometries")
-    print(f"✓ Columns: {list(gdf_clean.columns)}")
-
-    return gdf_clean
-
-
-if __name__ == "__main__":
-    clean_wildfire_history()
+# Check raster
+with rasterio.open("data/raw/wildfire/WHP_CO.tif") as src:
+    print(f"\nRaster CRS: {src.crs}")
+    print(f"Raster bounds: {src.bounds}")
+    
+    # Reproject permits to raster CRS
+    permits_reproj = permits.to_crs(src.crs)
+    print(f"\nPermits in raster CRS: {permits_reproj.total_bounds}")
+    
+    # Check if permits fall within raster bounds
+    raster_bbox = src.bounds
+    permit_bbox = permits_reproj.total_bounds
+    
+    print(f"\nPermits within raster bounds?")
+    print(f"  X: {permit_bbox[0]} to {permit_bbox[2]} (raster: {raster_bbox.left} to {raster_bbox.right})")
+    print(f"  Y: {permit_bbox[1]} to {permit_bbox[3]} (raster: {raster_bbox.bottom} to {raster_bbox.top})")

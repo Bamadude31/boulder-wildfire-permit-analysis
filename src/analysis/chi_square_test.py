@@ -1,69 +1,46 @@
 import pandas as pd
-from pathlib import Path
 from scipy.stats import chi2_contingency
+from pathlib import Path
 
-
-def run_chi_square(alpha: float = 0.05):
-    """
-    Temporary chi-square test using cleaned permits only.
-    For now: year × PermitType.
-    Later: replace with period × risk_category once permits_with_risk exists.
-    """
-
-    input_path = Path("data/processed/permits_clean.csv")
-    if not input_path.exists():
-        raise FileNotFoundError(f"{input_path} not found. Run clean_permit_data.py first.")
-
-    df = pd.read_csv(input_path, low_memory=False)
-
-    # Ensure year
-    if "year" not in df.columns:
-        if "IssuedDate" in df.columns:
-            df["IssuedDate"] = pd.to_datetime(df["IssuedDate"], errors="coerce")
-            df["year"] = df["IssuedDate"].dt.year
-        else:
-            raise KeyError("Need 'year' or 'IssuedDate' in permits_clean.csv")
-
-    # Choose a categorical variable for now; later this will be risk_category
-    if "PermitType" not in df.columns:
-        raise KeyError("Need 'PermitType' column for this placeholder chi-square test.")
-
-    df = df.dropna(subset=["year", "PermitType"])
-
-    # Build contingency table: year × PermitType
-    contingency_table = pd.crosstab(df["year"], df["PermitType"])
-    print("Contingency table (year × PermitType):")
-    print(contingency_table)
-
-    chi2, p_value, dof, expected = chi2_contingency(contingency_table)
-    expected_df = pd.DataFrame(expected, index=contingency_table.index, columns=contingency_table.columns)
-
-    output_dir = Path("outputs/analysis")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    results_path = output_dir / "chi_square_results.txt"
-
-    with open(results_path, "w") as f:
-        f.write("CHI-SQUARE TEST OF INDEPENDENCE\n")
-        f.write("=" * 40 + "\n\n")
-        f.write("Contingency Table (year × PermitType):\n")
-        f.write(contingency_table.to_string() + "\n\n")
-        f.write("Test Results:\n")
-        f.write(f"   Chi-square statistic: {chi2:.4f}\n")
-        f.write(f"   Degrees of freedom: {dof}\n")
-        f.write(f"   P-value: {p_value:.4f}\n\n")
-        f.write(f"Interpretation (α = {alpha}):\n")
-        if p_value < alpha:
-            f.write(f"   REJECT null hypothesis (p = {p_value:.4f} < {alpha})\n")
-            f.write("   Conclusion: Year and PermitType are NOT independent.\n")
-        else:
-            f.write(f"   FAIL TO REJECT null hypothesis (p = {p_value:.4f} >= {alpha})\n")
-            f.write("   Conclusion: Year and PermitType are independent.\n\n")
-        f.write("Expected Frequencies (if null hypothesis were true):\n")
-        f.write(expected_df.to_string() + "\n")
-
-    print(f"\n✓ Chi-square results written to {results_path}")
-    return chi2, p_value, dof
-
+def chi_square_test():
+    """Test if permit distribution differs by risk level (pre vs post Marshall Fire)."""
+    
+    df = pd.read_csv("data/processed/permits_with_risk.csv")
+    
+    # Create period column
+    df["Period"] = df["PermitYear"].apply(lambda y: "Pre-Marshall" if y < 2022 else "Post-Marshall")
+    
+    # Contingency table: Period × Risk Level
+    contingency = pd.crosstab(df["Period"], df["wildfire_risk_level"])
+    print("Contingency Table (Period × Risk Level):")
+    print(contingency)
+    
+    # Run chi-square test
+    chi2, p_value, dof, expected = chi2_contingency(contingency)
+    
+    print(f"\n=== Chi-Square Test Results ===")
+    print(f"Chi-square statistic: {chi2:.4f}")
+    print(f"P-value: {p_value:.6f}")
+    print(f"Degrees of freedom: {dof}")
+    print(f"Significance level: α = 0.05")
+    
+    if p_value < 0.05:
+        print(f"\n✓ REJECT H₀ (p = {p_value:.6f} < 0.05)")
+        print("Conclusion: Permit distribution DIFFERS significantly by risk level")
+    else:
+        print(f"\n✗ FAIL TO REJECT H₀ (p = {p_value:.6f} ≥ 0.05)")
+        print("Conclusion: Permit distribution is INDEPENDENT of risk level")
+    
+    # Save results
+    results_df = pd.DataFrame({
+        'Metric': ['Chi2_Statistic', 'P_Value', 'Degrees_of_Freedom'],
+        'Value': [chi2, p_value, dof]
+    })
+    
+    out_path = Path("outputs/reports/chi_square_results.csv")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    results_df.to_csv(out_path, index=False)
+    print(f"\n✓ Saved results to {out_path}")
 
 if __name__ == "__main__":
-    run_chi_square()
+    chi_square_test()
