@@ -297,12 +297,3 @@ This project is provided as-is for educational purposes. Wildfire Risk to Commun
 
 ***
 
-You can copy this directly into your `README.md` file. It's structured to give readers:
-- **A clear upfront finding** (no significant difference)
-- **The research question** and context
-- **Full data provenance** with links
-- **Step-by-step methodology** so anyone can reproduce it
-- **Honest interpretation** of what the results mean and why
-- **Quick start instructions** so people can run the code
-- **A summary table** of key metrics
-
