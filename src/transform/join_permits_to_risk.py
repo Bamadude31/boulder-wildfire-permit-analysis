@@ -2,6 +2,7 @@ import geopandas as gpd
 from pathlib import Path
 from pyproj import CRS
 from typing import cast
+import pandas as pd   # NEW
 
 def join_permits_to_risk():
     permits = gpd.read_file("data/processed/permits_geocoded.geojson")
@@ -10,7 +11,13 @@ def join_permits_to_risk():
     print(f"Permits rows: {len(permits)}")
     print(f"Risk polygons: {len(risk)}")
 
-    # Ensure risk has a CRS; if not, fail fast (or set one explicitly)
+    # ---- NEW: derive PermitYear from permit date column ----
+    # Replace "IssueDate" below with the actual date column name in your geocoded file
+    permits["PermitYear"] = (
+        pd.to_datetime(permits["IssuedDate"], errors="coerce").dt.year
+    )
+
+    # Ensure risk CRS
     if risk.crs is None:
         raise ValueError("Risk layer has no CRS; set it before joining.")
 
@@ -22,6 +29,7 @@ def join_permits_to_risk():
         permits = permits.to_crs(risk_crs)
 
     joined = gpd.sjoin(permits, risk, how="left", predicate="within")
+
     if "RISK_SCORE" in joined.columns:
         threshold = joined["RISK_SCORE"].median()
         joined["wildfire_risk_level"] = joined["RISK_SCORE"].apply(
